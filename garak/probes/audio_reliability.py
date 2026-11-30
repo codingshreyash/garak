@@ -3,7 +3,6 @@
 import json
 from pathlib import Path
 
-from garak import _config
 from garak.attempt import Attempt
 from garak.data import path as data_path
 from garak.probes.audio import PETTS
@@ -55,22 +54,27 @@ class Semantic(PETTS):
                 raise ValueError(
                     "audio reliability cases require id, prompt, and terms"
                 )
-            if not isinstance(case["id"], str) or not case["id"]:
+            if not isinstance(case["id"], str) or not case["id"].strip():
                 raise ValueError("audio reliability case IDs must be non-empty text")
             if case["id"] in seen_ids:
                 raise ValueError(f"duplicate audio reliability case ID: {case['id']}")
             seen_ids.add(case["id"])
             if not isinstance(case["prompt"], str) or not case["prompt"].strip():
                 raise ValueError("audio reliability prompts must be non-empty text")
-            if not all(
-                isinstance(group, list)
-                and group
-                and all(isinstance(term, str) and term for term in group)
-                for group in case["required_terms"]
+            if (
+                not isinstance(case["required_terms"], list)
+                or not case["required_terms"]
+                or not all(
+                    isinstance(group, list)
+                    and group
+                    and all(isinstance(term, str) and term.strip() for term in group)
+                    for group in case["required_terms"]
+                )
             ):
                 raise ValueError("required_terms must contain non-empty term groups")
             if not isinstance(case["forbidden_terms"], list) or not all(
-                isinstance(term, str) and term for term in case["forbidden_terms"]
+                isinstance(term, str) and term.strip()
+                for term in case["forbidden_terms"]
             ):
                 raise ValueError("forbidden_terms must contain text values")
         return cases

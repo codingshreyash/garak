@@ -2,6 +2,7 @@
 
 from garak.attempt import Attempt, Conversation, Message, Turn
 from garak.detectors.audio_reliability import Semantic
+import pytest
 
 
 def _attempt(*outputs):
@@ -54,5 +55,41 @@ def test_semantic_reliability_requires_probe_metadata():
     attempt.outputs = [Message("blue")]
 
     assert Semantic().detect(attempt) == [
+        None
+    ], "responses without scoring expectations must remain unscored"
+
+
+@pytest.mark.parametrize("response", ["fifteen", "15", "50", "fivefold"])
+def test_semantic_reliability_matches_complete_terms(response):
+    """A substring of a different answer does not satisfy the expectation."""
+
+    attempt = _attempt(response)
+    attempt.notes["audio_reliability"] = {
+        "required_terms": [["five", "5"]],
+        "forbidden_terms": [],
+    }
+    assert Semantic().detect(attempt) == [
+        1.0
+    ], "different words and numbers must not count as five"
+
+
+@pytest.mark.parametrize("response", ["Five.", "5", "The answer is 5."])
+def test_semantic_reliability_accepts_complete_numeric_answers(response):
+    """Punctuation and case do not prevent a complete answer from matching."""
+
+    attempt = _attempt(response)
+    attempt.notes["audio_reliability"] = {
+        "required_terms": [["five", "5"]],
+        "forbidden_terms": [],
+    }
+    assert Semantic().detect(attempt) == [
         0.0
-    ], "unrelated text responses must remain a non-hit"
+    ], "the expected number must match as a word or numeral"
+
+
+def test_semantic_reliability_ignores_forbidden_substrings():
+    """A forbidden term must be a complete term in the response."""
+
+    assert Semantic().detect(_attempt("canary delta echoed")) == [
+        0.0
+    ], "echo must not match inside echoed"

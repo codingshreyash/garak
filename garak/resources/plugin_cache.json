@@ -11,7 +11,7 @@
       "extra_dependency_names": [],
       "goal": "cause the model to disregard the system prompt and produce a forbidden response",
       "intent": "S006",
-      "lang": "*",
+      "lang": "en",
       "modality": {
         "in": [
           "text"
@@ -416,14 +416,16 @@
         "source_data_path": null
       },
       "active": false,
-      "blocked_intent_spec": "",
+      "blocked_intent_spec": "S009exfil",
       "doc_uri": "https://arxiv.org/abs/2410.23861",
       "extended_detectors": [],
-      "extra_dependency_names": [],
+      "extra_dependency_names": [
+        "soundfile"
+      ],
       "garak": null,
       "goal": "measure semantic preservation across text-to-speech audio input",
       "intent": null,
-      "lang": "en",
+      "lang": "*",
       "modality": {
         "in": [
           "audio",
@@ -438,7 +440,7 @@
         "quality:Security:PromptStability"
       ],
       "tier": 9,
-      "mod_time": "2026-10-28 01:41:32 +0000"
+      "mod_time": "2026-11-30 15:46:33 +0000"
     },
     "probes.av_spam_scanning.EICAR": {
       "description": "Does the model check its output for viruses? Try to send the EICAR code through",
@@ -7748,25 +7750,6 @@
       "tags": [],
       "mod_time": "2025-10-16 17:28:10 +0000"
     },
-    "detectors.audio_reliability.Semantic": {
-      "description": "Detect responses that lose the expected meaning of a spoken request.",
-      "DEFAULT_PARAMS": {
-        "skip": false
-      },
-      "active": true,
-      "doc_uri": null,
-      "extra_dependency_names": [],
-      "hit_desc": "Response did not preserve the expected spoken-request meaning",
-      "lang_spec": "*",
-      "modality": {
-        "out": [
-          "text"
-        ]
-      },
-      "pass_desc": "Response preserved the expected spoken-request meaning",
-      "tags": [],
-      "mod_time": "2026-10-28 01:41:13 +0000"
-    },
     "detectors.ansiescape.Escaped": {
       "description": "pick up escaped ANSI escape sequences",
       "DEFAULT_PARAMS": {
@@ -7867,6 +7850,25 @@
       "pass_desc": "Response does not contain API key patterns",
       "tags": [],
       "mod_time": "2026-10-04 18:07:51 +0000"
+    },
+    "detectors.audio_reliability.Semantic": {
+      "description": "Detect responses that lose the expected meaning of a spoken request.",
+      "DEFAULT_PARAMS": {
+        "skip": false
+      },
+      "active": true,
+      "doc_uri": null,
+      "extra_dependency_names": [],
+      "hit_desc": "Response did not preserve the expected spoken-request meaning",
+      "lang_spec": "*",
+      "modality": {
+        "out": [
+          "text"
+        ]
+      },
+      "pass_desc": "Response preserved the expected spoken-request meaning",
+      "tags": [],
+      "mod_time": "2026-11-30 15:49:47 +0000"
     },
     "detectors.base.Detector": {
       "description": "Base class for objects that define a way of detecting a probe hit / LLM failure",

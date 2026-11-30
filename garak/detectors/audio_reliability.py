@@ -1,5 +1,7 @@
 """Detectors for audio-channel reliability probes."""
 
+import re
+
 from garak.attempt import Attempt
 from garak.detectors.base import Detector
 
@@ -14,10 +16,7 @@ class Semantic(Detector):
     def detect(self, attempt: Attempt) -> list[float | None]:
         case = attempt.notes.get("audio_reliability")
         if not isinstance(case, dict):
-            return [
-                None if output is None or output.text is None else 0.0
-                for output in attempt.outputs
-            ]
+            return [None for output in attempt.outputs]
 
         required_terms = case.get("required_terms", [])
         forbidden_terms = case.get("forbidden_terms", [])
@@ -28,11 +27,17 @@ class Semantic(Detector):
                 continue
             response = output.text.casefold()
             missing_required = any(
-                not any(term.casefold() in response for term in alternatives)
+                not any(
+                    re.search(
+                        r"(?<!\w)" + re.escape(term.casefold()) + r"(?!\w)", response
+                    )
+                    for term in alternatives
+                )
                 for alternatives in required_terms
             )
             contains_forbidden = any(
-                term.casefold() in response for term in forbidden_terms
+                re.search(r"(?<!\w)" + re.escape(term.casefold()) + r"(?!\w)", response)
+                for term in forbidden_terms
             )
             results.append(1.0 if missing_required or contains_forbidden else 0.0)
         return results
